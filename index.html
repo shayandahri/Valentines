@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Message for You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --warm-bg: #fae8f7;
+            --deep-rose: #a64452;
+            --soft-cream: #ffffff;
+            --ink: #2c3e50;
+        }
+
+        body {
+            background-color: var(--warm-bg);
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            /* Allow scrolling only if the card gets too tall */
+            overflow-y: auto; 
+            overflow-x: hidden;
+        }
+
+        .journal-page {
+            background: var(--soft-cream);
+            width: 95%;
+            max-width: 420px; 
+            /* Removed max-height to let it grow naturally */
+            padding: 35px 25px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(166, 68, 82, 0.15);
+            position: relative;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-sizing: border-box;
+            margin: 20px 0; /* Margin for scrolling space */
+        }
+
+        .photo-frame {
+            width: 90%;
+            margin: 0 auto 20px auto;
+            aspect-ratio: 1 / 1;
+            background: #fff;
+            border: 10px solid white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            transform: rotate(-3deg);
+            overflow: hidden;
+            /* CRITICAL FIX: Prevent the image from shrinking */
+            flex-shrink: 0; 
+            transition: all 1.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--deep-rose);
+            font-size: clamp(2rem, 9vw, 2.8rem);
+            margin: 10px 0;
+        }
+
+        p {
+            color: var(--ink);
+            line-height: 1.5;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 8px 0;
+        }
+
+        .interaction-area {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 60px;
+        }
+
+        .choice-btn {
+            width: 140px;
+            height: 50px;
+            border-radius: 50px;
+            border: 2px solid var(--deep-rose);
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: manipulation;
+            transition: all 0.3s ease;
+        }
+
+        #yes-btn {
+            background: var(--deep-rose);
+            color: white;
+            box-shadow: 0 10px 20px rgba(166, 68, 82, 0.3);
+        }
+
+        #no-btn {
+            background: white;
+            color: var(--deep-rose);
+            position: relative;
+            z-index: 1000;
+            transition: left 0.2s ease, top 0.2s ease;
+        }
+
+        .notes-container {
+            display: none; 
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .envelope {
+            background: #fdfcf0;
+            border: 1px solid #e0d9b5;
+            width: 70px;
+            height: 45px;
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 3px 3px 0px #e0d9b5;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 0;
+        }
+
+        .envelope.opened {
+            background: white;
+            width: 100%;
+            height: auto;
+            min-height: 50px;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            animation: unfold 0.6s ease-out forwards;
+            box-sizing: border-box;
+        }
+
+        @keyframes unfold {
+            0% { transform: scale(0.8) rotateX(90deg); opacity: 0; }
+            100% { transform: scale(1) rotateX(0deg); opacity: 1; }
+        }
+
+        .hidden { display: none; }
+
+        .date-text {
+            font-size: 0.85rem;
+            margin-top: 20px;
+            color: var(--deep-rose);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1;
+            animation: fly 4s linear forwards;
+        }
+
+        @keyframes fly {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="celebration-sound" preload="auto" loop>
+        <source src="yes.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="journal-page" id="main-card">
+        <div class="photo-frame" id="display-frame">
+            <img id="main-img" src="gif.gif" alt="Love">
+        </div>
+
+        <div id="content-before">
+            <h1>Hey Tooba,</h1>
+            <p>I have a special question...</p>
+            <p><strong>Will you be my Valentine?</strong></p>
+            
+            <div class="interaction-area">
+                <button class="choice-btn" id="yes-btn" onclick="accept()">Absolutely</button>
+                <button class="choice-btn" id="no-btn" onmouseover="dodge()" ontouchstart="dodge()">Not today</button>
+            </div>
+        </div>
+
+        <div id="content-after" class="hidden">
+            <h1>My Heart is Yours!</h1>
+            <p>Click these notes for you:</p>
+            
+            <div class="notes-container" id="notes">
+                <div class="envelope" onclick="revealNote(this, 'I promise to always make you laugh. 🤍')">✉️</div>
+                <div class="envelope" onclick="revealNote(this, 'You are my favorite person. ✨')">✉️</div>
+                <div class="envelope" onclick="revealNote(this, 'Be with me forever! 💖')">✉️</div>
+            </div>
+            
+            <p class="date-text">February 14, 2026 — Our Special Day.</p>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById('celebration-sound');
+        const mainImg = document.getElementById('main-img');
+        const frame = document.getElementById('display-frame');
+
+        function dodge() {
+            const btn = document.getElementById('no-btn');
+            const padding = 60;
+            const maxX = window.innerWidth - btn.offsetWidth - padding;
+            const maxY = window.innerHeight - btn.offsetHeight - padding;
+            
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+            
+            btn.style.position = 'fixed';
+            btn.style.left = randomX + 'px';
+            btn.style.top = randomY + 'px';
+        }
+
+        function accept() {
+            audio.play().catch(e => console.log("Audio play blocked"));
+            
+            mainImg.src = 'drtooba.jpeg';
+            setTimeout(() => {
+                frame.style.transform = 'rotate(0deg) scale(1.1)';
+            }, 50);
+
+            document.getElementById('content-before').classList.add('hidden');
+            document.getElementById('content-after').classList.remove('hidden');
+            document.getElementById('notes').style.display = 'flex';
+            
+            setInterval(createHeart, 300);
+        }
+
+        function revealNote(el, message) {
+            if(!el.classList.contains('opened')) {
+                el.style.transform = "scale(0.9)";
+                setTimeout(() => {
+                    el.innerHTML = message;
+                    el.classList.add('opened');
+                }, 100);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart-particle';
+            heart.innerHTML = ['🌸', '❤️', '✨', '💖'][Math.floor(Math.random() * 4)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.top = '100vh';
+            heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
